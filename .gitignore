@@ -21,3 +21,6 @@ npm-debug.log*
 
 # Personal Claude Code settings
 .claude/settings.local.json
+
+# Marketing videos (large files, kept out of the website repo)
+videos/
