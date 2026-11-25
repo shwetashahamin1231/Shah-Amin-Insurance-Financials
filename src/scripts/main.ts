@@ -6,8 +6,10 @@
 import { initHeader } from './header';
 import { initDialogs } from './dialogs';
 import { initPreferences } from './preferences';
+import { initEmailLinks } from './email-links';
 import { onIdle, whenActivated } from './lib/env';
 
+initEmailLinks();
 initHeader();
 initDialogs();
 initPreferences();

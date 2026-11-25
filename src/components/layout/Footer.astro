@@ -8,6 +8,7 @@
 import Logo from '../brand/Logo.astro';
 import Button from '../ui/Button.astro';
 import Icon from '../ui/Icon.astro';
+import EmailLink from '../ui/EmailLink.astro';
 import Ornament from '../ui/Ornament.astro';
 import { FOOTER_NAV, LEGAL_NAV, BOOK_HREF } from '../../data/nav';
 import { ADVISOR_LIST, HOURS, SITE, COMPLIANCE, licensedStatesText, yearsInBusiness } from '../../config/site';
@@ -104,9 +105,9 @@ const year = new Date().getFullYear();
           <dd class="footer__emails">
             {
               ADVISOR_LIST.map((a) => (
-                <a href={`mailto:${a.email}`}>
-                  <span class="muted">{a.firstName}:</span> {a.email}
-                </a>
+                <EmailLink email={a.email}>
+                  <span class="muted">{a.firstName}:</span>{' '}
+                </EmailLink>
               ))
             }
           </dd>

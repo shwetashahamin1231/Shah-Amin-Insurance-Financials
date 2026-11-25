@@ -1,0 +1,33 @@
+---
+/**
+ * A visible, clickable email address that spam bots can't read from the HTML
+ * (see src/lib/email.ts). Anything in the slot comes before the address:
+ *   <EmailLink email={a.email} class="text-link"><Icon name="envelope" /> </EmailLink>
+ */
+import { encodeMailto } from '../../lib/email';
+
+interface Props {
+  email: string;
+  subject?: string;
+  class?: string;
+  [key: string]: unknown;
+}
+
+const { email, subject, class: className, ...rest } = Astro.props;
+const at = email.indexOf('@');
+const user = email.slice(0, at);
+const domain = email.slice(at + 1);
+---
+
+<a class:list={['email-link', className]} data-mailto={encodeMailto(email, subject)} {...rest}><slot /><span class="email-link__addr">{user}<span class="email-link__at" data-email-at></span>{domain}</span></a>
+
+<style>
+  /* Until the script swaps in a real "@" (no visible change when it does). */
+  .email-link__at::before {
+    content: '@';
+  }
+  /* Long addresses may break onto a second line on narrow phones. */
+  .email-link__addr {
+    overflow-wrap: anywhere;
+  }
+</style>

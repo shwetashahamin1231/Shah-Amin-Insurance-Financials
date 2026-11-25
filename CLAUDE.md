@@ -80,7 +80,7 @@ Flagship site for a family-owned insurance & financial services practice (founde
 - `view-transition-name`s in use: `site-header`, `peacock`, `grain`, `call-fab` — each must appear once per page.
 
 ### Components to reuse
-`BaseLayout` (`title`, `description`, `image`, `schema`, `noindex`, `intro`) · `PageHero` · `Button` (`variant` gold/outline/ghost, `size`, `icon`, `magnetic`) · `Icon` (Phosphor Light registry in `src/lib/icons.ts`) · `Ornament` · `Logo`. Dialogs: `<dialog>` + `data-dialog-open="id"` / `data-dialog-close` (`src/scripts/dialogs.ts`); add `data-backdrop-close` for sheets/modals; `data-lenis-prevent` on scrollable dialogs.
+`BaseLayout` (`title`, `description`, `image`, `schema`, `noindex`, `intro`) · `PageHero` · `Button` (`variant` gold/outline/ghost, `size`, `icon`, `magnetic`, `mailto`) · `EmailLink` · `Icon` (Phosphor Light registry in `src/lib/icons.ts`) · `Ornament` · `Logo`. **Email addresses never appear whole in HTML or JS** (spam bots): show one with `<EmailLink email=… />`, make an email button with `<Button mailto={encodeMailto(…)}>` (`src/lib/email.ts`; `src/scripts/email-links.ts` restores them in the browser); in `site.ts` write them as `emailAddress(user, domain)`; no email in the JSON-LD. Dialogs: `<dialog>` + `data-dialog-open="id"` / `data-dialog-close` (`src/scripts/dialogs.ts`); add `data-backdrop-close` for sheets/modals; `data-lenis-prevent` on scrollable dialogs.
 
 ## Content rules
 - Original, plain-English copy. Never copy competitor wording (bpinsure.org was a topic reference only).

@@ -9,6 +9,7 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/ui/PageHero.astro';
 import Button from '../components/ui/Button.astro';
 import Icon from '../components/ui/Icon.astro';
+import EmailLink from '../components/ui/EmailLink.astro';
 import AdvisorAvatar from '../components/team/AdvisorAvatar.astro';
 import { ADVISOR_LIST, HOURS, licensedStatesText } from '../config/site';
 ---
@@ -41,9 +42,9 @@ import { ADVISOR_LIST, HOURS, licensedStatesText } from '../config/site';
                 <Icon name="phone" />
                 <span class="num">{a.phone}</span>
               </a>
-              <a class="card__email text-link" href={`mailto:${a.email}`}>
-                <Icon name="envelope" /> {a.email}
-              </a>
+              <EmailLink class="card__email text-link" email={a.email}>
+                <Icon name="envelope" />{' '}
+              </EmailLink>
               <div class="card__actions">
                 <Button href={`tel:${a.phoneHref}`} icon="phone-call" iconPosition="start">
                   Call {a.firstName}

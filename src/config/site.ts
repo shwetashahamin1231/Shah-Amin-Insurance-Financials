@@ -82,6 +82,13 @@ export const ANALYTICS = {
   cloudflareToken: '',
 };
 
+/**
+ * Builds an email address from its two halves. This file is also bundled into
+ * the booking form's script, and writing addresses whole would put them in
+ * that file for spam bots to find (pages use <EmailLink>: src/lib/email.ts).
+ */
+const emailAddress = (user: string, domain: string) => [user, domain].join('@');
+
 /** Both advisors. Phone numbers confirmed from the October 19, 2026 event poster. */
 export const ADVISORS: Record<AdvisorId, Advisor> = {
   gautam: {
@@ -91,7 +98,7 @@ export const ADVISORS: Record<AdvisorId, Advisor> = {
     title: 'Founder & Principal Advisor', // TODO: confirm title
     phone: '(973) 722-9191',
     phoneHref: '+19737229191',
-    email: 'gautampanna.shah@gmail.com',
+    email: emailAddress('gautampanna.shah', 'gmail.com'),
     initials: 'GS',
   },
   shweta: {
@@ -101,7 +108,7 @@ export const ADVISORS: Record<AdvisorId, Advisor> = {
     title: 'Partner & Advisor', // TODO: confirm title
     phone: '(732) 543-9835',
     phoneHref: '+17325439835',
-    email: 'shwetashahamin1231@gmail.com',
+    email: emailAddress('shwetashahamin1231', 'gmail.com'),
     initials: 'SA',
   },
 };
@@ -190,10 +197,4 @@ export function licensedStatesText(): string {
 /** Years in business, calculated from the founding year so it never goes stale. */
 export function yearsInBusiness(now: Date = new Date()): number {
   return now.getFullYear() - SITE.foundedYear;
-}
-
-/** "mailto:" link that writes to both advisors at once. */
-export function emailBothHref(subject?: string): string {
-  const to = ADVISOR_LIST.map((a) => a.email).join(',');
-  return `mailto:${to}${subject ? `?subject=${encodeURIComponent(subject)}` : ''}`;
 }

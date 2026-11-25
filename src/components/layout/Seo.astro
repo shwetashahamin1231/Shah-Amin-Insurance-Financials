@@ -53,7 +53,7 @@ const agency: Record<string, unknown> = {
       closes: HOURS.close,
     },
   ],
-  employee: ADVISOR_LIST.map((adv) => ({ '@type': 'Person', name: adv.name, jobTitle: adv.title, telephone: adv.phoneHref, email: adv.email })),
+  employee: ADVISOR_LIST.map((adv) => ({ '@type': 'Person', name: adv.name, jobTitle: adv.title, telephone: adv.phoneHref })),
   ...(SITE.social.length ? { sameAs: SITE.social.map((s) => s.url) } : {}),
 };
 
@@ -70,7 +70,7 @@ const graph = {
 <title>{fullTitle}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical} />
-{noindex && <meta name="robots" content="noindex, nofollow" />}
+<meta name="robots" content={noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large'} />
 
 <meta property="og:type" content={type} />
 <meta property="og:site_name" content={SITE.name} />

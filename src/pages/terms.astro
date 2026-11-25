@@ -6,6 +6,7 @@
  */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import PageHero from '../components/ui/PageHero.astro';
+import EmailLink from '../components/ui/EmailLink.astro';
 import { ADVISOR_LIST, COMPLIANCE, SITE, licensedStatesText } from '../config/site';
 import { url } from '../lib/url';
 ---
@@ -97,8 +98,8 @@ import { url } from '../lib/url';
       <h2>Contact us</h2>
       <p>
         Questions about these terms? Call {ADVISOR_LIST[0].name} at <a href={`tel:${ADVISOR_LIST[0].phoneHref}`}>{ADVISOR_LIST[0].phone}</a> or email
-        <a href={`mailto:${ADVISOR_LIST[0].email}`}>{ADVISOR_LIST[0].email}</a>, or call {ADVISOR_LIST[1].name} at
-        <a href={`tel:${ADVISOR_LIST[1].phoneHref}`}>{ADVISOR_LIST[1].phone}</a> or email <a href={`mailto:${ADVISOR_LIST[1].email}`}>{ADVISOR_LIST[1].email}</a>.
+        <EmailLink email={ADVISOR_LIST[0].email} />, or call {ADVISOR_LIST[1].name} at
+        <a href={`tel:${ADVISOR_LIST[1].phoneHref}`}>{ADVISOR_LIST[1].phone}</a> or email <EmailLink email={ADVISOR_LIST[1].email} />.
         See also our <a href={url('/disclaimers/')}>Disclaimers &amp; Licenses</a>.
       </p>
     </div>

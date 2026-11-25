@@ -13,6 +13,7 @@ import Icon from '../components/ui/Icon.astro';
 import Ornament from '../components/ui/Ornament.astro';
 import { ADVISORS, SITE, licensedStatesText, yearsInBusiness } from '../config/site';
 import { url } from '../lib/url';
+import { encodeMailto } from '../lib/email';
 import duoPhoto from '../assets/team/gautam-and-shweta.jpg';
 
 const team = (await getCollection('team')).sort((a, b) => a.data.order - b.data.order);
@@ -171,7 +172,7 @@ const values = [
                 <Button href={`tel:${advisor.phoneHref}`} icon="phone" iconPosition="start">
                   {advisor.phone}
                 </Button>
-                <Button href={`mailto:${advisor.email}`} variant="outline" icon="envelope" iconPosition="start">
+                <Button mailto={encodeMailto(advisor.email)} variant="outline" icon="envelope" iconPosition="start">
                   Email {advisor.firstName}
                 </Button>
                 <Button href={`/book/?advisor=${advisor.id}`} variant="ghost" icon="calendar-check" iconPosition="start">

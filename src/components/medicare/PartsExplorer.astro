@@ -166,7 +166,21 @@ import { PARTS } from '../../data/medicare';
   }
   .parts__tab-text {
     display: grid;
+    min-inline-size: 0;
     line-height: 1.25;
+  }
+  /* Phones: the letter sits above the words so "Prescription" fits inside the card. */
+  @media (max-width: 30em) {
+    .parts__tab {
+      flex-direction: column;
+      align-items: flex-start;
+      justify-content: center;
+      gap: var(--space-2xs);
+      padding: var(--space-s);
+    }
+    .parts__letter {
+      font-size: 2.5rem;
+    }
   }
   .parts__tab-name {
     font-size: 0.875rem;
