@@ -6,7 +6,10 @@ import Button from '../ui/Button.astro';
 import { ADVISORS } from '../../config/site';
 import { url } from '../../lib/url';
 
-const team = (await getCollection('team')).sort((a, b) => a.data.order - b.data.order);
+// Advisors only: "Behind the scenes" team members appear on the About page.
+const team = (await getCollection('team'))
+  .flatMap((member) => (member.data.advisor ? [{ member, a: ADVISORS[member.data.advisor] }] : []))
+  .sort((x, y) => x.member.data.order - y.member.data.order);
 ---
 
 <section class="advisors section surface-ivory" aria-labelledby="advisors-title">
@@ -17,8 +20,7 @@ const team = (await getCollection('team')).sort((a, b) => a.data.order - b.data.
     </div>
     <ul class="advisors__grid" role="list">
       {
-        team.map((member, i) => {
-          const a = ADVISORS[member.data.advisor];
+        team.map(({ member, a }, i) => {
           return (
             <li class="advisor" data-reveal style={`--i:${i}`}>
               <a class="advisor__portrait" href={url(`/about/#${member.id}`)} tabindex="-1" aria-hidden="true">

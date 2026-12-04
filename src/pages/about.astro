@@ -1,6 +1,7 @@
 ---
 /**
- * About / Our Team — the practice story and both advisor profiles.
+ * About / Our Team — the practice story, both advisor profiles and the
+ * "Behind the scenes" team members (no `advisor` in their Markdown file).
  * Bios live in src/content/team/*.md (Shweta's shows "coming soon" until filled).
  */
 import { getCollection, render } from 'astro:content';
@@ -17,22 +18,40 @@ import { encodeMailto } from '../lib/email';
 import duoPhoto from '../assets/team/gautam-and-shweta.jpg';
 
 const team = (await getCollection('team')).sort((a, b) => a.data.order - b.data.order);
-const members = await Promise.all(team.map(async (entry) => ({ entry, advisor: ADVISORS[entry.data.advisor], Content: (await render(entry)).Content })));
+const rendered = await Promise.all(team.map(async (entry) => ({ entry, Content: (await render(entry)).Content })));
+const members = rendered.flatMap(({ entry, Content }) => (entry.data.advisor ? [{ entry, advisor: ADVISORS[entry.data.advisor], Content }] : []));
+const staff = rendered.filter(({ entry }) => !entry.data.advisor);
+const initialsOf = (name: string) =>
+  name
+    .split(/\s+/)
+    .map((part) => part[0])
+    .join('')
+    .slice(0, 2)
+    .toUpperCase();
 const years = yearsInBusiness();
 
 const site = Astro.site ?? new URL(SITE.url);
 const abs = (p: string) => new URL(url(p), site).toString();
-const schema = await Promise.all(
-  members.map(async ({ entry, advisor }) => ({
+const photoUrl = async (headshot: (typeof team)[number]['data']['headshot']) =>
+  headshot ? { image: new URL((await getImage({ src: headshot, width: 720, format: 'jpg' })).src, site).toString() } : {};
+const schema = await Promise.all([
+  ...members.map(async ({ entry, advisor }) => ({
     '@type': 'Person',
     name: advisor.name,
     jobTitle: advisor.title,
     telephone: advisor.phoneHref,
     worksFor: { '@id': `${abs('/')}#agency` },
-    ...(entry.data.headshot ? { image: new URL((await getImage({ src: entry.data.headshot, width: 720, format: 'jpg' })).src, site).toString() } : {}),
+    ...(await photoUrl(entry.data.headshot)),
     ...(advisor.id === 'gautam' ? { description: `Founded ${SITE.name} in ${SITE.foundedYear}.` } : {}),
   })),
-);
+  ...staff.map(async ({ entry }) => ({
+    '@type': 'Person',
+    name: entry.data.name,
+    jobTitle: entry.data.title,
+    worksFor: { '@id': `${abs('/')}#agency` },
+    ...(await photoUrl(entry.data.headshot)),
+  })),
+]);
 
 const values = [
   { n: 'I', title: 'We listen first', text: 'Every conversation starts with your goals, your family and your budget — not with a product.' },
@@ -182,6 +201,37 @@ const values = [
             </div>
           </article>
         ))
+      }
+
+      {
+        staff.length > 0 && (
+          <section class="crew" aria-labelledby="crew-title">
+            <div class="crew__head">
+              <p class="eyebrow eyebrow--rule" data-reveal>Behind the scenes</p>
+              <h2 id="crew-title" class="crew__title" data-split>
+                Also on the <em>team</em>
+              </h2>
+            </div>
+            {staff.map(({ entry, Content }) => (
+              <article class="crew__member" id={entry.id} aria-labelledby={`${entry.id}-name`}>
+                <div class="crew__portrait" data-reveal>
+                  <Portrait initials={initialsOf(entry.data.name)} name={entry.data.name} headshot={entry.data.headshot} alt={entry.data.headshotAlt} />
+                </div>
+                <div class="crew__body">
+                  <p class="profile__title" data-reveal>
+                    {entry.data.title}
+                  </p>
+                  <h3 id={`${entry.id}-name`} class="crew__name" data-split>
+                    {entry.data.name}
+                  </h3>
+                  <div class="prose crew__bio" data-reveal>
+                    <Content />
+                  </div>
+                </div>
+              </article>
+            ))}
+          </section>
+        )
       }
     </div>
   </section>
@@ -411,6 +461,47 @@ const values = [
     color: var(--green-800);
     border: 1px solid rgb(141 97 39 / 0.45);
     background: var(--ivory-50);
+  }
+  /* "Behind the scenes": quieter than the advisor profiles (smaller portrait, no contact buttons). */
+  .crew {
+    padding-block-start: var(--space-3xl);
+    border-block-start: 1px solid var(--rule-strong);
+  }
+  .crew__head {
+    display: grid;
+    gap: var(--space-s);
+    margin-block-end: var(--space-xl);
+  }
+  .crew__title {
+    font-size: var(--fs-h2);
+  }
+  .crew__member {
+    display: grid;
+    gap: var(--space-xl);
+    align-items: center;
+    scroll-margin-top: calc(var(--header-h) + 2rem);
+  }
+  .crew__member + .crew__member {
+    margin-block-start: var(--space-2xl);
+  }
+  @media (min-width: 48rem) {
+    .crew__member {
+      grid-template-columns: minmax(0, 16rem) minmax(0, 1fr);
+      gap: var(--space-3xl);
+    }
+  }
+  .crew__portrait {
+    max-inline-size: 16rem;
+    inline-size: 100%;
+  }
+  .crew__body > * + * {
+    margin-block-start: var(--space-s);
+  }
+  .crew__name {
+    font-size: var(--fs-h3);
+  }
+  .crew__bio {
+    font-size: var(--fs-body);
   }
   .profile__actions {
     display: flex;

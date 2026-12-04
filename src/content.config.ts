@@ -1,7 +1,7 @@
 /**
  * Content collections — Markdown files you can edit without touching code.
  *   src/content/services/<slug>.md   one page per service (slug must match src/data/services.ts)
- *   src/content/team/<name>.md       advisor bios
+ *   src/content/team/<name>.md       team bios: the advisors, plus "Behind the scenes" members (no `advisor`, own `title`)
  * The fields at the top of each file (between the --- lines) are checked
  * against the shapes below when the site builds.
  */
@@ -34,8 +34,13 @@ const team = defineCollection({
   schema: ({ image }) =>
     z.object({
       name: z.string(),
-      /** Matches an advisor in src/config/site.ts (phone, email and title come from there). */
-      advisor: z.enum(['gautam', 'shweta']),
+      /**
+       * Matches an advisor in src/config/site.ts (phone, email and title come from there).
+       * Leave it out for team members who aren't advisors: they show under "Behind the scenes" on the About page.
+       */
+      advisor: z.enum(['gautam', 'shweta']).optional(),
+      /** Job title for a team member who isn't an advisor (advisors' titles live in src/config/site.ts). */
+      title: z.string().optional(),
       order: z.number(),
       /** Optional headshot: drop the photo in src/assets/team/ and write its path, e.g. ../../assets/team/gautam-shah.jpg */
       headshot: image().optional(),
@@ -45,7 +50,8 @@ const team = defineCollection({
       /** Short pull quote shown beside the bio (optional). */
       quote: z.string().optional(),
       specialties: z.array(z.string()).default([]),
-    }),
+    })
+    .refine((member) => member.advisor || member.title, { message: 'A team member who is not an advisor needs a title.' }),
 });
 
 export const collections = { services, team };
