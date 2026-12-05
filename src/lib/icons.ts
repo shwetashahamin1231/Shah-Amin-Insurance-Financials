@@ -38,6 +38,7 @@ import phone from '@phosphor-icons/core/assets/light/phone-light.svg?raw';
 import pill from '@phosphor-icons/core/assets/light/pill-light.svg?raw';
 import phoneCall from '@phosphor-icons/core/assets/light/phone-call-light.svg?raw';
 import piggyBank from '@phosphor-icons/core/assets/light/piggy-bank-light.svg?raw';
+import play from '@phosphor-icons/core/assets/light/play-light.svg?raw';
 import plus from '@phosphor-icons/core/assets/light/plus-light.svg?raw';
 import quotes from '@phosphor-icons/core/assets/light/quotes-light.svg?raw';
 import sealCheck from '@phosphor-icons/core/assets/light/seal-check-light.svg?raw';
@@ -50,6 +51,7 @@ import userCircle from '@phosphor-icons/core/assets/light/user-circle-light.svg?
 import videoCamera from '@phosphor-icons/core/assets/light/video-camera-light.svg?raw';
 import warningCircle from '@phosphor-icons/core/assets/light/warning-circle-light.svg?raw';
 import x from '@phosphor-icons/core/assets/light/x-light.svg?raw';
+import youtubeLogo from '@phosphor-icons/core/assets/light/youtube-logo-light.svg?raw';
 
 export const ICONS = {
   'airplane-tilt': airplaneTilt,
@@ -87,6 +89,7 @@ export const ICONS = {
   'phone-call': phoneCall,
   'piggy-bank': piggyBank,
   pill,
+  play,
   plus,
   quotes,
   'seal-check': sealCheck,
@@ -99,6 +102,7 @@ export const ICONS = {
   video: videoCamera,
   'warning-circle': warningCircle,
   x,
+  youtube: youtubeLogo,
 } as const;
 
 export type IconName = keyof typeof ICONS;

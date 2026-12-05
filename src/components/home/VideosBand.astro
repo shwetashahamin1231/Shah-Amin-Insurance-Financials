@@ -1,0 +1,302 @@
+---
+/**
+ * "Watch & learn" — the YouTube Shorts from src/data/videos.ts on the home
+ * page, plus a link to the channel. Each video shows its own preview picture
+ * (served by this site) and only loads YouTube's player when the visitor
+ * presses play, using YouTube's privacy-enhanced (no-cookie) player.
+ */
+import { Picture } from 'astro:assets';
+import Button from '../ui/Button.astro';
+import Icon from '../ui/Icon.astro';
+import { VIDEOS, youtubeShortUrl } from '../../data/videos';
+import { SITE } from '../../config/site';
+
+const videos = VIDEOS.filter((v) => v.onSite);
+const disclaimers = videos.flatMap((v) => (v.disclaimer ? [v.disclaimer] : []));
+---
+
+{
+  videos.length > 0 && (
+    <section class="videos section" aria-labelledby="videos-title">
+      <div class="container videos__inner">
+        <div class="videos__copy">
+          <p class="eyebrow eyebrow--rule" data-reveal>
+            Watch &amp; learn
+          </p>
+          <h2 id="videos-title" class="videos__title" data-split>
+            Short videos, <em>plain English</em>
+          </h2>
+          <p class="videos__lead" data-reveal>
+            Raj and Meena, our animated couple, walk through the basics in about a minute each. Every video is also available in Hindi.
+          </p>
+          <div data-reveal>
+            <Button href={SITE.youtubeUrl} variant="outline" icon="arrow-up-right">
+              Visit our YouTube channel<span class="visually-hidden"> (opens in a new tab)</span>
+            </Button>
+          </div>
+        </div>
+
+        <div class="videos__list-wrap">
+          <ul role="list" class="videos__list">
+            {videos.map((v) => (
+              <li class="video" data-reveal>
+                <div class="video__frame" data-video={v.id} data-video-title={v.title}>
+                  <button type="button" class="video__play" data-video-play aria-label={`Play video: ${v.title} (${v.length})`}>
+                    <Picture
+                      src={v.poster}
+                      alt=""
+                      widths={[240, 360, 540, 720]}
+                      sizes="(min-width: 40em) 19rem, 9rem"
+                      formats={['avif', 'webp']}
+                      fallbackFormat="jpg"
+                      class="video__poster"
+                    />
+                    <span class="video__bar" aria-hidden="true">
+                      <span class="video__icon">
+                        <Icon name="play" />
+                      </span>
+                      <span class="video__len">Play · {v.length}</span>
+                    </span>
+                  </button>
+                </div>
+                <div class="video__text">
+                  <h3 class="video__title">{v.title}</h3>
+                  <p class="video__summary">{v.summary}</p>
+                  {v.hindiId && (
+                    <a class="video__hindi text-link" href={youtubeShortUrl(v.hindiId)} target="_blank" rel="noopener">
+                      Watch in Hindi<span class="visually-hidden"> (opens YouTube in a new tab)</span>
+                      <Icon name="arrow-up-right" />
+                    </a>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+          <p class="videos__note" data-reveal>
+            For education only, not tax, legal or investment advice. {disclaimers.join(' ')} Animated characters, AI voice.
+          </p>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+<script>
+  /*
+   * Swap a video's preview picture for YouTube's player when play is pressed.
+   * Only one video plays at a time: starting another puts the first one's
+   * preview back.
+   */
+  const PLAYER = 'https://www.youtube-nocookie.com/embed/';
+  const playing = new Map<HTMLElement, HTMLButtonElement>();
+
+  function stop(frame: HTMLElement) {
+    const button = playing.get(frame);
+    if (!button) return;
+    frame.querySelector('iframe')?.replaceWith(button);
+    playing.delete(frame);
+  }
+
+  document.querySelectorAll<HTMLButtonElement>('[data-video-play]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const frame = button.closest<HTMLElement>('[data-video]');
+      if (!frame?.dataset.video) return;
+      [...playing.keys()].forEach(stop);
+
+      const player = document.createElement('iframe');
+      player.src = `${PLAYER}${encodeURIComponent(frame.dataset.video)}?autoplay=1&rel=0&playsinline=1`;
+      player.title = `Video: ${frame.dataset.videoTitle ?? ''}`;
+      player.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen; web-share';
+      player.allowFullscreen = true;
+      player.referrerPolicy = 'strict-origin-when-cross-origin';
+      button.replaceWith(player);
+      playing.set(frame, button);
+      player.focus();
+    });
+  });
+</script>
+
+<style>
+  .videos__inner {
+    display: grid;
+    gap: var(--space-2xl);
+    align-items: start;
+  }
+  @media (min-width: 64rem) {
+    .videos__inner {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: var(--space-4xl);
+      align-items: center;
+    }
+  }
+  .videos__copy > * + * {
+    margin-block-start: var(--space-m);
+  }
+  .videos__title {
+    font-size: var(--fs-h1);
+  }
+  .videos__lead {
+    color: var(--text-muted);
+    max-width: 34em;
+  }
+
+  .videos__list {
+    display: grid;
+    gap: var(--space-xl);
+    margin: 0;
+    padding: 0;
+  }
+  @media (min-width: 40em) {
+    .videos__list {
+      grid-template-columns: repeat(auto-fill, minmax(min(100%, 13rem), 1fr));
+      max-inline-size: 40rem;
+      gap: var(--space-l);
+    }
+  }
+
+  /* Phones: preview on the left, words on the right. */
+  .video {
+    display: grid;
+    grid-template-columns: clamp(6rem, 36%, 9rem) minmax(0, 1fr);
+    column-gap: clamp(var(--space-s), 5vw, var(--space-m));
+    align-items: start;
+  }
+  @media (min-width: 40em) {
+    .video {
+      grid-template-columns: minmax(0, 1fr);
+      row-gap: var(--space-s);
+    }
+  }
+
+  .video__frame {
+    position: relative;
+    aspect-ratio: 9 / 16;
+    overflow: hidden;
+    background: var(--green-950);
+    box-shadow:
+      0 0 0 1px var(--rule-strong),
+      var(--shadow-m);
+    transition:
+      transform var(--dur-hover) var(--ease-out),
+      box-shadow var(--dur-hover) var(--ease-out);
+  }
+  .video__frame:has(.video__play:hover) {
+    transform: translateY(calc(-4px * var(--motion)));
+    box-shadow:
+      0 0 0 1px var(--accent),
+      var(--shadow-l);
+  }
+  .video__play {
+    position: absolute;
+    inset: 0;
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+  }
+  .video__play:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: -3px;
+  }
+  .video__play :global(picture),
+  .video__play :global(img) {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: cover;
+  }
+  .video__play :global(img) {
+    transition: transform 900ms var(--ease-silk);
+  }
+  .video__play:hover :global(img) {
+    transform: scale(calc(1 + 0.03 * var(--motion)));
+  }
+  .video__frame :global(iframe) {
+    position: absolute;
+    inset: 0;
+    inline-size: 100%;
+    block-size: 100%;
+    border: 0;
+  }
+
+  /* Dark band along the bottom with the play button (it also covers the
+     video's own captions on the preview picture). */
+  .video__bar {
+    position: absolute;
+    inset-inline: 0;
+    inset-block-end: 0;
+    block-size: 37%;
+    display: flex;
+    align-items: flex-end;
+    gap: var(--space-xs);
+    padding: var(--space-s);
+    background: linear-gradient(to bottom, rgb(14 36 15 / 0) 0%, rgb(14 36 15 / 0.99) 30%, rgb(6 18 6) 100%);
+    color: var(--ivory-100);
+  }
+  .video__icon {
+    display: grid;
+    place-items: center;
+    flex: none;
+    inline-size: 2.75rem;
+    block-size: 2.75rem;
+    border-radius: 50%;
+    background-image: var(--foil-on-dark);
+    color: var(--green-900);
+    font-size: 1.25rem;
+    box-shadow: inset 0 0 0 1px rgb(255 247 225 / 0.4);
+    transition: transform var(--dur-hover) var(--ease-out);
+  }
+  .video__play:hover .video__icon {
+    transform: scale(calc(1 + 0.08 * var(--motion)));
+  }
+  .video__len {
+    padding-block-end: 0.55rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    line-height: 1.2;
+  }
+  @media (max-width: 40em) {
+    /* Narrow previews: just the play button. */
+    .video__bar {
+      justify-content: center;
+    }
+    .video__len {
+      display: none;
+    }
+  }
+
+  .video__text > * + * {
+    margin-block-start: var(--space-2xs);
+  }
+  .video__title {
+    font-size: clamp(1.375rem, 1.2rem + 0.4vw, 1.625rem);
+    line-height: 1.15;
+  }
+  .video__summary {
+    font-size: 1rem;
+    line-height: 1.55;
+    color: var(--text-muted);
+  }
+  .video__hindi {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35em;
+    min-block-size: 2.75rem;
+    font-weight: 500;
+    white-space: nowrap;
+  }
+
+  .videos__note {
+    margin-block-start: var(--space-xl);
+    max-width: 52em;
+    font-size: 1rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+  }
+</style>

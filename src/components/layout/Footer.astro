@@ -112,6 +112,21 @@ const year = new Date().getFullYear();
             }
           </dd>
         </div>
+        {
+          SITE.social.map((s) => (
+            <div>
+              <dt>
+                <Icon name={s.label === 'YouTube' ? 'youtube' : 'arrow-up-right'} /> {s.label}
+              </dt>
+              <dd>
+                <a href={s.url} target="_blank" rel="noopener">
+                  {s.label === 'YouTube' ? 'Watch our videos' : `Follow us on ${s.label}`}
+                  <span class="visually-hidden"> (opens in a new tab)</span>
+                </a>
+              </dd>
+            </div>
+          ))
+        }
       </dl>
     </div>
   </div>

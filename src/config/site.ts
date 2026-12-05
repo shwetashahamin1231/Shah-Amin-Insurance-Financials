@@ -30,6 +30,9 @@ export interface Advisor {
   initials: string;
 }
 
+/** YouTube channel (the "Watch & learn" videos are listed in src/data/videos.ts). */
+const YOUTUBE_URL = 'https://www.youtube.com/@ShwetaShahAmin-h9u';
+
 export const SITE = {
   name: 'Shah & Amin Financial Services',
   shortName: 'Shah & Amin',
@@ -68,8 +71,13 @@ export const SITE = {
   /** Google review link for the "Leave us a review" buttons. TODO: paste the link from your Google Business Profile. */
   googleReviewUrl: '',
 
-  /** Social profiles (optional). Add full URLs, e.g. { label: 'Facebook', url: 'https://facebook.com/…' } */
-  social: [] as { label: string; url: string }[],
+  youtubeUrl: YOUTUBE_URL,
+
+  /**
+   * Social profiles: shown in the footer and given to search engines.
+   * Add full URLs, e.g. { label: 'Facebook', url: 'https://facebook.com/…' }
+   */
+  social: [{ label: 'YouTube', url: YOUTUBE_URL }] as { label: string; url: string }[],
 } as const;
 
 /**
